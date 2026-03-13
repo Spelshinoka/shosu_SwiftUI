@@ -10,9 +10,22 @@
 		93082D532F63EC7D005A9517 /* shosu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = shosu.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		93082D6A2F63ED35005A9517 /* Exceptions for "shosu" folder in "shosu" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 93082D522F63EC7D005A9517 /* shosu */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		93082D552F63EC7D005A9517 /* shosu */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				93082D6A2F63ED35005A9517 /* Exceptions for "shosu" folder in "shosu" target */,
+			);
 			path = shosu;
 			sourceTree = "<group>";
 		};

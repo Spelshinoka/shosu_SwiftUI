@@ -2,7 +2,7 @@
 //  shosuApp.swift
 //  shosu
 //
-//  Created by Shinoka Spel on 2026/3/13.
+//  Created by Shinoka Spel on 2026/2/23.
 //
 
 import SwiftUI
