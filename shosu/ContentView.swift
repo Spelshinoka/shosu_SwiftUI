@@ -18,10 +18,9 @@ import AVFoundation //导入音视频框架
 
 struct ContentView: View {
     @StateObject private var model = ButtonModel() //创建并持有一个ObversableObject 当其中的 @Publish 变量变化时刷新body 并运行init
-
-    
-    @State private var processingAudioPlayer: AVAudioPlayer?
-    @State private var finishedAudioPlayer: AVAudioPlayer?
+    let audioService = AudioModule() //创建一个class对象 实例引用 去掉括号为class本身 只能静态引用
+//    @State private var processingAudioPlayer: AVAudioPlayer?
+//    @State private var finishedAudioPlayer: AVAudioPlayer?
     
     var body: some View { //定义body为类型 View，但是swift要求定义具体的某个view例如zstack 加上some就可以掩盖具体类型 只告诉说是某种view
         ZStack {
@@ -75,26 +74,28 @@ struct ContentView: View {
                 }
                 .scaleEffect(model.buttonScale)
                 .onAppear { //视图加载完成时触发
-                    prepareAudioPlayer()
+                    audioService.prepareAudioPlayer()
                 }
             .gesture( //手势 动作
                 DragGesture(minimumDistance: 0) //拖动动作 最小拖动0px处罚 即按住就触发
                     .onChanged { _ in
-                        
                         withAnimation(.easeInOut(duration: 0.2)){
                             model.buttonScale = 0.92
                         }
                         
-                                model.startAnimation(to: 0)
-                                
+                        if !model.pressCompleted {
+                            model.startAnimation(to: 0)
+                            audioService.processingAudio(isPressing: true)
+                        }
                     }
                     .onEnded { _ in
+                        withAnimation(.easeInOut(duration: 0.2)){
+                            model.buttonScale = 1.0
+                        }
                         
-                                withAnimation(.easeInOut(duration: 0.2)){
-                                model.buttonScale = 1.0
-                                    if !model.pressCompleted {
-                                        model.startAnimation(to: 260)
-                                    }
+                        if !model.pressCompleted {
+                            model.startAnimation(to: 260)
+                            audioService.processingAudio(isPressing: false)
                         }
                     }
 
@@ -106,9 +107,10 @@ struct ContentView: View {
                         if model.pressCompleted {
                             model.executedMarkOpacity = 0.0
                             model.pressCompleted = false
-                            processingAudioPlayer?.currentTime = 0.0
-                            finishedAudioPlayer?.stop()
-                            finishedAudioPlayer?.currentTime = 0.0
+                            
+//                            processingAudioPlayer?.currentTime = 0.0
+//                            finishedAudioPlayer?.stop()
+//                            finishedAudioPlayer?.currentTime = 0.0
                         }
                     }
             )
@@ -122,33 +124,33 @@ struct ContentView: View {
     }
 
     
-    private func prepareAudioPlayer() { //预加载音频 防止按的时候再加载出现延迟
-        guard let processingSoundURL = Bundle.main.url(
-            forResource: "processing",
-            withExtension: "wav",
-            /*subdirectory: "sounds"*/) //subdirectories可用相对路径，此方法用于真实路径而不是Group
-        else {
-            print("processing.wav was not working.")
-            return //立即结束当前函数执行，因为找不到文件
-        } //guard let ... else {...} 守护语句，处理可选值 尝试赋值给guard let后的变量，失败会执行else 常用于获取某个url
-        guard let finishedSoundURL = Bundle.main.url(
-            forResource: "finished",
-            withExtension: "wav",
-            /*subdirectory: "sounds"*/)
-        else {
-            print("finished.wav was not working.")
-            return
-        }
-        
-        do {
-            processingAudioPlayer = try AVAudioPlayer(contentsOf: processingSoundURL) //try 尝试用url创建AVAudioPlayer对象（实例）
-            processingAudioPlayer?.prepareToPlay() //预加载音频到缓冲区 ? 会让audioPlayer值为nil时不进行操作.prepareToPlay
-            finishedAudioPlayer = try AVAudioPlayer(contentsOf: finishedSoundURL)
-            finishedAudioPlayer?.prepareToPlay()
-        } catch {
-            print("Initialize the audio player unsucessfully for: \(error)")
-        } //do {...} catch {...} do失败了会自动传入一个error到catch中，并执行catch里的语句
-    }
+//    private func prepareAudioPlayer() { //预加载音频 防止按的时候再加载出现延迟
+//        guard let processingSoundURL = Bundle.main.url(
+//            forResource: "processing",
+//            withExtension: "wav",
+//            /*subdirectory: "sounds"*/) //subdirectories可用相对路径，此方法用于真实路径而不是Group
+//        else {
+//            print("processing.wav was not working.")
+//            return //立即结束当前函数执行，因为找不到文件
+//        } //guard let ... else {...} 守护语句，处理可选值 尝试赋值给guard let后的变量，失败会执行else 常用于获取某个url
+//        guard let finishedSoundURL = Bundle.main.url(
+//            forResource: "finished",
+//            withExtension: "wav",
+//            /*subdirectory: "sounds"*/)
+//        else {
+//            print("finished.wav was not working.")
+//            return
+//        }
+//        
+//        do {
+//            processingAudioPlayer = try AVAudioPlayer(contentsOf: processingSoundURL) //try 尝试用url创建AVAudioPlayer对象（实例）
+//            processingAudioPlayer?.prepareToPlay() //预加载音频到缓冲区 ? 会让audioPlayer值为nil时不进行操作.prepareToPlay
+//            finishedAudioPlayer = try AVAudioPlayer(contentsOf: finishedSoundURL)
+//            finishedAudioPlayer?.prepareToPlay()
+//        } catch {
+//            print("Initialize the audio player unsucessfully for: \(error)")
+//        } //do {...} catch {...} do失败了会自动传入一个error到catch中，并执行catch里的语句
+//    }
 }
 
 #Preview {
