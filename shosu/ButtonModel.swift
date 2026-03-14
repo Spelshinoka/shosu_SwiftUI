@@ -6,6 +6,7 @@
 //
 import SwiftUI
 import Combine //响应式数据流 ObservableObject属于其中
+import AVFoundation
 //按照标准一般UI写在contentview 动画等处理在observableobjct中处理 数据模型对象 可以被UI观察的对象
 class ButtonModel: ObservableObject {
     @Published var colorOffset: Double = 260 //@Published var发生变化时给予UI标记提醒刷新UI
@@ -21,6 +22,9 @@ class ButtonModel: ObservableObject {
     private var targetOffset: Double = 260
     private var animationDurationNeeded: Double = 0
     private var animationStartTime: TimeInterval?
+    
+    var finishedAudioServie: AudioModule? //需要从View传入音频模型 否则在CADisplayLink里直接调用，ButtonModel会不断重构 导致其中二次创建的AudioModule也会被不断重建 那么就播放器会被不断释放
+    /*private*/ var finishedAudioCount = false
     
     init() { //对象创建时执行的函数
         startDisplayLink()
@@ -60,6 +64,11 @@ class ButtonModel: ObservableObject {
         if (colorOffset <= 0 && !pressCompleted) {
             pressCompleted = true
             executedMarkOpacity = 1
+            finishedAudioServie?.interruptProAud()
+            if !finishedAudioCount {
+                finishedAudioServie?.finishedAudioPlayer?.play()
+                finishedAudioCount = true
+            }
         }
     }
     
@@ -79,6 +88,12 @@ class ButtonModel: ObservableObject {
         //动画需要的时间为 当前进度与目标的差 / 260 （剩余进度）* 总时间
         animationDurationNeeded = (distance / 260) * completeTime
         animationStartTime = displaylink?.timestamp
+    }
+    
+    func resetCompletedButton() {
+        executedMarkOpacity = 0.0
+        pressCompleted = false
+        finishedAudioCount = false
     }
 }
 //启动ContentView > 创建并存储ObservableObject > 初始化offset变量为260，init默认启动CADisplayLink

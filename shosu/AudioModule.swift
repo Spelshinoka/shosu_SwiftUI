@@ -9,9 +9,15 @@ import Foundation //提供时间 文件 URL 资源 数据 JSON 定时器 字符�
 import AVFoundation //引用类型
 
 class AudioModule { //不能使用struct 因为sturct用于不能改变自身的情况
-    private var processingAudioPlayer: AVAudioPlayer?
-    private var finishedAudioPlayer: AVAudioPlayer?
+    /*private*/ var processingAudioPlayer: AVAudioPlayer?
+    /*private*/ var finishedAudioPlayer: AVAudioPlayer?
     private var pressing = false
+    
+//    static let globalAuidoServie = AudioModule() 可以这么写就不用view传参给buttonmodel了 一旦AudioModule被创建一次static不会被释放
+//    调用直接使用AudioModule.globalAudioService.xxxfunc
+    init() {
+        prepareAudioPlayer()
+    }
     
     func prepareAudioPlayer() { //预加载音频 防止按的时候再加载出现延迟
         guard let processingSoundURL = Bundle.main.url(
@@ -48,9 +54,19 @@ class AudioModule { //不能使用struct 因为sturct用于不能改变自身的
             processingAudioPlayer?.currentTime = 0
             processingAudioPlayer?.play()
         }else if !pressing{
-            processingAudioPlayer?.stop()
-            processingAudioPlayer?.currentTime = 0
+            interruptProAud()
         }
+    }
+    
+    func interruptProAud() {
+        processingAudioPlayer?.stop()
+        processingAudioPlayer?.currentTime = 0
+    }
+    
+    func finishedAudio() {
+        finishedAudioPlayer?.currentTime = 0
+        finishedAudioPlayer?.play()
+        print("finished audio played")
     }
 }
 
