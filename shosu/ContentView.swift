@@ -22,98 +22,131 @@ struct ContentView: View {
     //    model.finishedAudioServie = audioService swift不能保证哪个会先被创建，变量初始化阶段禁止相互引用 做法：放在onAppear
     var body: some View { //定义body为类型 View，但是swift要求定义具体的某个view例如zstack 加上some就可以掩盖具体类型 只告诉说是某种view
         ZStack {
-            Image("background")
-                .resizable()
-                .ignoresSafeArea()
-                .scaledToFill()
-            
             ZStack{
-                RadialGradient(
-                    gradient: Gradient(
-                        colors: [
-                            Color.black.opacity(0.5),
-                            Color.black.opacity(0)
-                        ]
-                    ),
-                    center: .center,
-                    startRadius: 130,
-                    endRadius: 140
+                ZStack{
+                    RadialGradient(
+                        gradient: Gradient(
+                            colors: [
+                                Color.black.opacity(0.5),
+                                Color.black.opacity(0)
+                            ]
+                        ),
+                        center: .center,
+                        startRadius: 130,
+                        endRadius: 140
+                    )
+                    .frame(width: 300, height: 300)
+                    .mask(RoundedRectangle(cornerRadius: 130))
+//                    .contentShape(Circle())
+                    ZStack { //按钮图片
+                        Image("buttonImgBg")
+                            .resizable()
+                            .frame(width: 260, height: 260)
+//                            .contentShape(Circle())
+                        
+                        Rectangle() //按住进行颜色覆盖
+                            .fill(Color(red: 149/255.0,    // 红色分量
+                                        green: 57/255.0,   // 绿色分量
+                                        blue: 70/255.0,    // 蓝色分量
+                                        opacity: 0.8        // 透明度
+                                       )
+                            )
+                            .frame(width: 260, height: 260)
+                        //                            .clipShape(Circle()) 先裁切后偏移会先裁切成圆形
+                            .offset(y:model.colorOffset)
+                            .clipShape(Circle()) //先偏移后裁切裁切在布局边界内进行
+                            .allowsHitTesting(false) //禁止触摸
+                        
+                        Image("buttonImg")
+                            .resizable()
+                            .frame(width: 260, height: 260)
+//                            .contentShape(Circle())
+                        //                            .mask(RoundedRectangle(cornerRadius: 130))
+                        Image("executedMark")
+                            .resizable()
+                            .frame(width: 260, height: 260)
+                            .opacity(model.executedMarkOpacity)
+//                            .contentShape(Circle())
+                        
+                    }
+                }
+                .contentShape(Circle()) //触摸区域不再是正方形
+                .scaleEffect(model.buttonScale)
+                .onAppear { //视图加载完成时触发
+                    model.finishedAudioServie = audioService
+                }
+                .gesture( //手势 动作
+                    DragGesture(minimumDistance: 0) //拖动动作 最小拖动0px处罚 即按住就触发
+                        .onChanged { _ in
+                            withAnimation(.easeInOut(duration: 0.2)){
+                                model.buttonScale = 0.92
+                            }
+                            
+                            if !model.pressCompleted {
+                                model.startAnimation(to: 0)
+                                audioService.processingAudio(isPressing: true)
+                            }
+                        }
+                        .onEnded { _ in
+                            withAnimation(.easeInOut(duration: 0.2)){
+                                model.buttonScale = 1.0
+                            }
+                            
+                            if !model.pressCompleted {
+                                model.startAnimation(to: 260)
+                                audioService.processingAudio(isPressing: false)
+                            }
+                        }
+                    
                 )
-                .frame(width: 300, height: 300)
-                .mask(RoundedRectangle(cornerRadius: 130))
-                
-                ZStack { //按钮图片
-                    Image("buttonImgBg")
-                        .resizable()
-                        .frame(width: 260, height: 260)
-                    
-                    Rectangle() //按住进行颜色覆盖
-                        .fill(Color(red: 149/255.0,    // 红色分量
-                                    green: 57/255.0,   // 绿色分量
-                                    blue: 70/255.0,    // 蓝色分量
-                                    opacity: 0.8        // 透明度
-                                   )
-                        )
-                        .frame(width: 260, height: 260)
-                    //                            .clipShape(Circle()) 先裁切后偏移会先裁切成圆形
-                        .offset(y:model.colorOffset)
-                        .clipShape(Circle()) //先偏移后裁切裁切在布局边界内进行
-                    
-                    Image("buttonImg")
-                        .resizable()
-                        .frame(width: 260, height: 260)
-                    //                            .mask(RoundedRectangle(cornerRadius: 130))
-                    Image("executedMark")
-                        .resizable()
-                        .frame(width: 260, height: 260)
-                        .opacity(model.executedMarkOpacity)
-                    
+                .simultaneousGesture(
+                    TapGesture(count: 2)
+                        .onEnded{
+                            print("tapped twice")
+                            if model.pressCompleted {
+                                model.resetCompletedButton()
+                            }
+                        }
+                )
+//                Text("offset: \(Int(model.colorOffset))")
+//                    .foregroundColor(.white)
+//                    .offset(y:260)
+//                    .animation(nil, value: model.colorOffset)
+                if #available(iOS 26,macOS 26,watchOS 26, *){
+                    VStack() {
+                        HStack(){
+// 不这么写是因为有概率会触发仅仅图标变色但是没有Liquid Glass放大效果
+//                            Button{}label: {
+//                                Image(systemName: "info.circle")
+//                                    .padding(3)
+//                                    .foregroundStyle(Color.black)
+//                                    .glassEffect(.regular.interactive(), in:Circle())
+//                                    .allowsHitTesting(false)
+//                                    
+//                        }
+//                            .frame(width: 14, height: 14)
+//                            .contentShape(Circle())
+//                            
+                            Image(systemName: "info.circle")
+                                .padding(3)
+                                .foregroundStyle(Color.black)
+                                .glassEffect(.regular.interactive(), in:Circle())
+                            Spacer()
+                        }
+                    Spacer()
+                    }
+                .padding(.top, 4)
+                .padding(.leading)
                 }
             }
-            .scaleEffect(model.buttonScale)
-            .onAppear { //视图加载完成时触发
-                model.finishedAudioServie = audioService
-            }
-            .gesture( //手势 动作
-                DragGesture(minimumDistance: 0) //拖动动作 最小拖动0px处罚 即按住就触发
-                    .onChanged { _ in
-                        withAnimation(.easeInOut(duration: 0.2)){
-                            model.buttonScale = 0.92
-                        }
-                        
-                        if !model.pressCompleted {
-                            model.startAnimation(to: 0)
-                            audioService.processingAudio(isPressing: true)
-                        }
-                    }
-                    .onEnded { _ in
-                        withAnimation(.easeInOut(duration: 0.2)){
-                            model.buttonScale = 1.0
-                        }
-                        
-                        if !model.pressCompleted {
-                            model.startAnimation(to: 260)
-                            audioService.processingAudio(isPressing: false)
-                        }
-                    }
-                
-            )
-            .simultaneousGesture(
-                TapGesture(count: 2)
-                    .onEnded{
-                        print("tapped twice")
-                        if model.pressCompleted {
-                            model.resetCompletedButton()
-                        }
-                    }
-            )
-            Text("offset: \(Int(model.colorOffset))")
-                .foregroundColor(.white)
-                .offset(y:260)
-                .animation(nil, value: model.colorOffset)
-            
         }
-        
+        .background(
+        Image("background")
+            .resizable()
+            .ignoresSafeArea()
+            .scaledToFill()
+        )
+        .preferredColorScheme(.light)
     }
     
 }
