@@ -20,6 +20,8 @@ struct ContentView: View {
     @StateObject private var model = ButtonModel() //创建并持有一个ObversableObject 当其中的 @Publish 变量变化时刷新body 并运行init @StateObject可以保证对象不会随着view重建而销毁
     let audioService = AudioModule() //创建一个class对象 实例引用 去掉括号为class本身 只能静态引用
     //    model.finishedAudioServie = audioService swift不能保证哪个会先被创建，变量初始化阶段禁止相互引用 做法：放在onAppear
+    
+    @State private var ifInfoSheet = true
     var body: some View { //定义body为类型 View，但是swift要求定义具体的某个view例如zstack 加上some就可以掩盖具体类型 只告诉说是某种view
         ZStack {
             ZStack{
@@ -112,11 +114,17 @@ struct ContentView: View {
 //                    .foregroundColor(.white)
 //                    .offset(y:260)
 //                    .animation(nil, value: model.colorOffset)
+                Text("ifInfoSheet: \(String(ifInfoSheet))")
+                        .foregroundColor(.white)
+                        .offset(y:-260)
+                        .animation(nil, value: model.colorOffset)
                 if #available(iOS 26,macOS 26,watchOS 26, *){
                     VStack() {
                         HStack(){
 // 不这么写是因为有概率会触发仅仅图标变色但是没有Liquid Glass放大效果
-//                            Button{}label: {
+//                            Button{
+//                                ifInfoSheet = true
+//                            }label: {
 //                                Image(systemName: "info.circle")
 //                                    .padding(3)
 //                                    .foregroundStyle(Color.black)
@@ -126,11 +134,34 @@ struct ContentView: View {
 //                        }
 //                            .frame(width: 14, height: 14)
 //                            .contentShape(Circle())
-//                            
+//                            .sheet(isPresented: $ifInfoSheet){ //$ Binding引用 系统可以修改其值
+//                                InfoSheet() //bottom sheet
+//                                    .padding()
+//                                    .presentationDetents([.fraction(0.4), .medium, .large]) //调整高度的集合，.fraction()设置百分比 .height()设置高度
+//                                    .presentationBackground(Color.accent)
+//                            }
+//
                             Image(systemName: "info.circle")
                                 .padding(3)
                                 .foregroundStyle(Color.black)
                                 .glassEffect(.regular.interactive(), in:Circle())
+                                .gesture(
+                                    DragGesture(minimumDistance: 0)
+                                        .onEnded{_ in
+                                            Timer.scheduledTimer(withTimeInterval: 0.35, repeats: false){ _ in
+                                                ifInfoSheet = true
+                                            }
+                                        }
+                                    
+                                )
+                                .sheet(isPresented: $ifInfoSheet){ //$ Binding引用 系统可以修改其值
+                                    
+                                        InfoSheet() //bottom sheet
+                                            .padding()
+                                            .presentationDetents([.fraction(0.4), .medium, .large]) //调整高度的集合，.fraction()设置百分比 .height()设置高度
+                                            .presentationBackground(Color.accent)
+                                    
+                                }
                             Spacer()
                         }
                     Spacer()
@@ -146,9 +177,29 @@ struct ContentView: View {
             .ignoresSafeArea()
             .scaledToFill()
         )
-        .preferredColorScheme(.light)
+        .preferredColorScheme(.light)  //保持状态栏为黑色
+//        struct InfoSheet: View {
+//            
+//        }
     }
-    
+}
+
+struct InfoSheet: View {
+    var body: some View{
+        ZStack(/*alignment: .top*/){
+            VStack{
+                Image("manosabaLogo")
+                    .resizable()
+                    .scaledToFit()
+                    .padding(.horizontal, 50)
+                    .padding(.vertical, 20)
+//                    .frame(width:300)
+                Spacer()
+
+            }
+        }
+//        .background()
+    }
 }
 
 #Preview {

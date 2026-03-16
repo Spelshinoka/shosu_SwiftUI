@@ -1,7 +1,6 @@
 {
   "images" : [
     {
-      "filename" : "button_bg.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
@@ -10,6 +9,7 @@
       "scale" : "2x"
     },
     {
+      "filename" : "button_bg 1.png",
       "idiom" : "universal",
       "scale" : "3x"
     }
