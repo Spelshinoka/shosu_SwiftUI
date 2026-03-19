@@ -2,19 +2,58 @@
   "sourceLanguage" : "zh-Hans",
   "strings" : {
     "**GBXIN**" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**GBXIN**"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**GBXIN**"
+          }
+        }
+      }
     },
     "**Shinoka Spel**" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Shinoka Spel**"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Shinoka Spel**"
+          }
+        }
+      }
     },
     "**Ver 1.0**" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Ver 1.0**"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Ver 1.0**"
+          }
+        }
+      }
     },
     "About" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "About"
           }
         },
@@ -32,19 +71,14 @@
         }
       }
     },
-    "dontShowInfoButton: %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "dontShowInfoButton: %@"
-          }
-        }
-      }
-    },
     "Rewritten in SwiftUI by" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rewritten in SwiftUI by"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101,6 +135,12 @@
     },
     "Software Created by" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Software Created by"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",

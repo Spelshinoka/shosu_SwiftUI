@@ -6,8 +6,7 @@
 //
 import SwiftUI
 import Combine //响应式数据流 ObservableObject属于其中
-//import AVFoundation
-//按照标准一般UI写在contentview 动画等处理在observableobjct中处理 数据模型对象 可以被UI观察的对象
+
 class ButtonModel: ObservableObject {
     @Published var colorOffset: Double = 260 //@Published var发生变化时给予UI标记提醒刷新UI
     @Published var executedMarkOpacity = 0.0 
@@ -26,20 +25,20 @@ class ButtonModel: ObservableObject {
     
     @AppStorage("dontShowInfoButton") var dontShowInfoButton = false;
     
-    var finishedAudioServie: AudioModule? //需要从View传入音频模型 否则在CADisplayLink里直接调用，ButtonModel会不断重构 导致其中二次创建的AudioModule也会被不断重建 那么就播放器会被不断释放 出现在了onAppear
+    var finishedAudioServie: AudioModule? //需要从View传入音频模型 出现在了onAppear
     private var finishedAudioCount = false
     
-    init() { //对象创建时执行的函数
+    init() {
         startDisplayLink()
     }
     private func startDisplayLink() {
-        displaylink = CADisplayLink(target: self, selector: #selector(refreshFrame))
-        //CADisplayLink 屏幕每刷新一次就会触发一次方法
         //初始化参数 traget 调用某个对象的方法 self 当前对象 selector objectivec的函数指针机制 表示被调用方法的名字
         //#selector() 表示对某个函数的引用 类似于函数地址传递 因此refreshFrame不能带有() 因为并非直接执行
         //由于selector属于objectivec机制 所以函数需要标记 @objc
-        displaylink?.add(to: .main, forMode: .common)
+        displaylink = CADisplayLink(target: self, selector: #selector(refreshFrame))
+        
         //to: .main 加入主线程RunLoop UI必须在主线程更新  forMode: .common 在常见模式运行 滑动滚动动画 displaylink依然工作
+        displaylink?.add(to: .main, forMode: .common)
     }
     
     @objc func refreshFrame() {
@@ -55,8 +54,7 @@ class ButtonModel: ObservableObject {
         else {return}
         
         guard let now = displaylink?.timestamp else {return}
-        let pressElapsed = now - startTime
-        //每次按下 剩余未做完到target的时间中 每秒刷新到在此时间中已完成的进度 即剩余进度中的已按进度
+        let pressElapsed = now - startTime //每次按下 剩余未做完到target的时间中 每秒刷新到在此时间中已完成的进度 即剩余进度中的已按进度
         let completedProgressOfRemainingDuration = max(min(pressElapsed / animationDurationNeeded, 1),0)
         var value: Double = 0
         if (targetOffset == 260){

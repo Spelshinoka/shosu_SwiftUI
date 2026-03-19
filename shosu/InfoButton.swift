@@ -40,9 +40,6 @@ struct InfoButton: View {
                 Image(systemName: "info.circle")
                     .padding(4)
                     .foregroundStyle(Color.black)
-                //                .glassEffect(.clear.interactive(), in:Circle())
-                //                    .background(.ultraThinMaterial.opacity(0.4))
-                //                    .clipShape(Circle())
                     .frame(width: 22,height: 22)
                     .contentShape(Circle())
                     .opacity(infoButtonOpacity)
@@ -67,16 +64,16 @@ struct InfoButton: View {
                                 }
                             }
                     )
-                    .sheet(isPresented: $ifSheet){ //$ Binding引用 系统可以修改其值
+                    .sheet(isPresented: $ifSheet){
                         
                         if #available(iOS 16.4, macOS 13.4, watchOS 16.4, *){
-                            InfoSheet(noInfoButton: $ifInfoBoolFromModel) //bottom sheet
+                            InfoSheet(noInfoButton: $ifInfoBoolFromModel)
                                 .foregroundStyle(Color.white)
                                 .padding()
-                                .presentationDetents([.fraction(0.62)]) //调整高度的集合，.fraction()设置百分比 .height()设置高度
+                                .presentationDetents([.fraction(0.62)])
                                 .presentationBackground(Color.accent)
                         }else{
-                            InfoSheet(noInfoButton: $ifInfoBoolFromModel) //bottom sheet
+                            InfoSheet(noInfoButton: $ifInfoBoolFromModel)
                                 .foregroundStyle(Color.black)
                                 .padding()
                         }
@@ -86,10 +83,11 @@ struct InfoButton: View {
     }
     
     struct InfoSheet: View {
-        //    var noInfoButton: Bool = ButtonModel().dontShowInfoButton
-        @Binding var noInfoButton: Bool //struct 传参：定义变量就可以了 @Binding 传父View的绑定 可以同步修改
+        
+        @Binding var noInfoButton: Bool
+        
         var body: some View {
-            ZStack(/*alignment: .top*/){
+            ZStack{
                 VStack{
                     Text("About")
                         .font(.system(size: 20,weight: .semibold))
@@ -103,15 +101,13 @@ struct InfoButton: View {
                         .frame(height:100)
                     //                    .padding(.horizontal, 50)
                         .fixedSize(horizontal: false, vertical: false) //禁止sheet大小变化影响size
-                    //                    .padding(.vertical, 10)
+                                        .padding(.vertical, 10)
                     Text("sheetInfo")
                     //                    .lineLimit(nil)
                         .font(.system(size: 14))
                         .padding()
-                        .lineLimit(4)
+//                        .lineLimit(4)
                         .fixedSize(horizontal: false, vertical: false) //禁止sheet大小变化影响size
-                    
-                    
                     //                Spacer()
                     //                ZStack{
                     //                    Rectangle()
@@ -153,7 +149,6 @@ struct InfoButton: View {
                     .padding(.bottom, 10)
                     
                 }
-//                .foregroundStyle(Color.white)
             }
             //        .preferredColorScheme(.dark)
             //        .background()

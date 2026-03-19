@@ -4,17 +4,13 @@
 //
 //  Created by Shinoka Spel on 2026/3/13.
 //
-//import SwiftUI
-//import Foundation //提供时间 文件 URL 资源 数据 JSON 定时器 字符串处理
 import AVFoundation //引用类型
 
-class AudioModule { //不能使用struct 因为sturct用于不能改变自身的情况
-    /*private*/ var processingAudioPlayer: AVAudioPlayer?
-    /*private*/ var finishedAudioPlayer: AVAudioPlayer?
+class AudioModule {
+    private var processingAudioPlayer: AVAudioPlayer?
+    private var finishedAudioPlayer: AVAudioPlayer?
     private var pressing = false
     
-//    static let globalAuidoServie = AudioModule() 可以这么写就不用view传参给buttonmodel了 一旦AudioModule被创建一次static不会被释放
-//    调用直接使用AudioModule.globalAudioService.xxxfunc
     init() {
         prepareAudioPlayer()
     }

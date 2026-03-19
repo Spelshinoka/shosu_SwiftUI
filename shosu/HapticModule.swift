@@ -8,10 +8,8 @@
 import CoreHaptics
 
 class HapticModule {
-//    guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else { return }
     static let globalHapSer = HapticModule()
     
-//    private var hapPlayer: CHHapticEngine?
     private var hapEngine: CHHapticEngine?
     
     private var proAhapPlayer: CHHapticPatternPlayer?
@@ -29,9 +27,6 @@ class HapticModule {
                 hapEngine = try CHHapticEngine()
                 
                 hapEngine?.resetHandler = { [weak self] in  //如果有其他系统事件发生，engine重启 会调用resethandler
-                    //闭包会被长期持有并且使用了self需要使用weak self 弱引用，不增加引用计数
-                    // hapengine持有module resethandler持有闭包 闭包持有self（module）循环引用，内存爆炸
-                    //闭包会传入需要的变量 weak self in 意为引用的self是弱引用类型
                     do {
                         try self?.hapEngine?.start()
                     } catch {

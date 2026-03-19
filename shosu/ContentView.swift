@@ -14,26 +14,22 @@
 //
 
 import SwiftUI
-//import CoreHaptics
-//import AVFoundation //导入音视频框架
 
 struct ContentView: View {
-    @StateObject private var model = ButtonModel() //创建并持有一个ObversableObject 当其中的 @Publish 变量变化时刷新body 并运行init @StateObject可以保证对象不会随着view重建而销毁
-    let audioService = AudioModule() //创建一个class对象 实例引用 去掉括号为class本身 只能静态引用
-    //    model.finishedAudioServie = audioService swift不能保证哪个会先被创建，变量初始化阶段禁止相互引用 做法：放在onAppear
-    //    @State private var dontShowInfoButton: Bool = false
-//    let hapticService = HapticManager()
+    @StateObject private var model = ButtonModel()
+    let audioService = AudioModule()
+    
     @State private var ifInfoSheet = false
     
     @AppStorage("hasLaunchedBefore") private var hasLaunchedBefore = false
     @State private var showAlert = false
-    //    let infoButton = InfoButton()
+   
     
     @Environment(\.scenePhase) private var scenePhase    //(\.) keypath关键路径 访问某个属性 监听是否前台 看view.onChange
     init() {
         _ = HapticModule.globalHapSer
     }
-    var body: some View { //定义body为类型 View，但是swift要求定义具体的某个view例如zstack 加上some就可以掩盖具体类型 只告诉说是某种view
+    var body: some View {
         ZStack {
             ZStack{
                 ZStack{
@@ -50,42 +46,35 @@ struct ContentView: View {
                     )
                     .frame(width: 300, height: 300)
                     .mask(RoundedRectangle(cornerRadius: 130))
-                    //                    .contentShape(Circle())
                     ZStack { //按钮图片
                         Image("buttonImgBg")
                             .resizable()
                             .frame(width: 260, height: 260)
-                        //                            .contentShape(Circle())
                         
-                        Rectangle() //按住进行颜色覆盖
-                            .fill(Color(red: 149/255.0,    // 红色分量
-                                        green: 57/255.0,   // 绿色分量
-                                        blue: 70/255.0,    // 蓝色分量
-                                        opacity: 0.8        // 透明度
+                        Rectangle()
+                            .fill(Color(red: 149/255.0,
+                                        green: 57/255.0,
+                                        blue: 70/255.0,                                        opacity: 0.8
                                        )
                             )
                             .frame(width: 260, height: 260)
                         //                            .clipShape(Circle()) 先裁切后偏移会先裁切成圆形
                             .offset(y:model.colorOffset)
                             .clipShape(Circle()) //先偏移后裁切裁切在布局边界内进行
-                            .allowsHitTesting(false) //禁止触摸
+                            .allowsHitTesting(false) //禁止触摸偏移的部分
                         
                         Image("buttonImg")
                             .resizable()
                             .frame(width: 260, height: 260)
-                        //                            .contentShape(Circle())
-                        //                            .mask(RoundedRectangle(cornerRadius: 130))
                         Image("executedMark")
                             .resizable()
                             .frame(width: 260, height: 260)
                             .opacity(model.executedMarkOpacity)
-                        //                            .contentShape(Circle())
-                        
                     }
                 }
                 .contentShape(Circle()) //触摸区域不再是正方形
                 .scaleEffect(model.buttonScale)
-                .gesture( //手势 动作
+                .gesture(
                     DragGesture(minimumDistance: 0) //拖动动作 最小拖动0px处罚 即按住就触发
                         .onChanged { _ in
                             withAnimation(.easeInOut(duration: 0.2)){
@@ -120,13 +109,10 @@ struct ContentView: View {
                             }
                         }
                 )
+                
 //                Text("offset: \(Int(model.colorOffset))")
 //                    .foregroundColor(.white)
 //                    .offset(y:260)
-//                    .animation(nil, value: model.colorOffset)
-//                Text("dontShowInfoButton: \(String(model.dontShowInfoButton))")
-//                    .foregroundColor(.white)
-//                    .offset(y:-260)
 //                    .animation(nil, value: model.colorOffset)
                 
                 VStack() {
