@@ -6,13 +6,14 @@
 //
 import SwiftUI
 import Combine //响应式数据流 ObservableObject属于其中
-import AVFoundation
+//import AVFoundation
 //按照标准一般UI写在contentview 动画等处理在observableobjct中处理 数据模型对象 可以被UI观察的对象
 class ButtonModel: ObservableObject {
     @Published var colorOffset: Double = 260 //@Published var发生变化时给予UI标记提醒刷新UI
     @Published var executedMarkOpacity = 0.0 
     @Published var pressCompleted = false
     @Published var buttonScale = 1.0
+    @Published var infoButtonOpacity = 1.0
     
     let completeTime: Double = 6
     
@@ -23,8 +24,10 @@ class ButtonModel: ObservableObject {
     private var animationDurationNeeded: Double = 0
     private var animationStartTime: TimeInterval?
     
-    var finishedAudioServie: AudioModule? //需要从View传入音频模型 否则在CADisplayLink里直接调用，ButtonModel会不断重构 导致其中二次创建的AudioModule也会被不断重建 那么就播放器会被不断释放
-    /*private*/ var finishedAudioCount = false
+    @AppStorage("dontShowInfoButton") var dontShowInfoButton = false;
+    
+    var finishedAudioServie: AudioModule? //需要从View传入音频模型 否则在CADisplayLink里直接调用，ButtonModel会不断重构 导致其中二次创建的AudioModule也会被不断重建 那么就播放器会被不断释放 出现在了onAppear
+    private var finishedAudioCount = false
     
     init() { //对象创建时执行的函数
         startDisplayLink()
@@ -40,6 +43,13 @@ class ButtonModel: ObservableObject {
     }
     
     @objc func refreshFrame() {
+        withAnimation(.easeInOut(duration: 0.5)){
+            if dontShowInfoButton {
+                infoButtonOpacity = 0.01
+            }else if !dontShowInfoButton {
+                infoButtonOpacity = 1
+            }
+        }
         if animationDurationNeeded <= 0 {return}
         guard let startTime = animationStartTime
         else {return}
@@ -65,8 +75,10 @@ class ButtonModel: ObservableObject {
             pressCompleted = true
             executedMarkOpacity = 1
             finishedAudioServie?.interruptProAud()
+            HapticModule.globalHapSer.interruptProHap()
             if !finishedAudioCount {
-                finishedAudioServie?.finishedAudioPlayer?.play()
+                finishedAudioServie?.finishedAudio()
+                HapticModule.globalHapSer.finHapic()
                 finishedAudioCount = true
             }
         }
@@ -93,6 +105,7 @@ class ButtonModel: ObservableObject {
     func resetCompletedButton() {
         executedMarkOpacity = 0.0
         pressCompleted = false
+        HapticModule.globalHapSer.interruptFinHap()
         finishedAudioCount = false
     }
 }

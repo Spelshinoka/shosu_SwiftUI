@@ -5,7 +5,7 @@
 //  Created by Shinoka Spel on 2026/3/13.
 //
 //import SwiftUI
-import Foundation //提供时间 文件 URL 资源 数据 JSON 定时器 字符串处理
+//import Foundation //提供时间 文件 URL 资源 数据 JSON 定时器 字符串处理
 import AVFoundation //引用类型
 
 class AudioModule { //不能使用struct 因为sturct用于不能改变自身的情况

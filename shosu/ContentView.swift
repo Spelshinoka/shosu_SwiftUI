@@ -14,14 +14,25 @@
 //
 
 import SwiftUI
+//import CoreHaptics
 //import AVFoundation //导入音视频框架
 
 struct ContentView: View {
     @StateObject private var model = ButtonModel() //创建并持有一个ObversableObject 当其中的 @Publish 变量变化时刷新body 并运行init @StateObject可以保证对象不会随着view重建而销毁
     let audioService = AudioModule() //创建一个class对象 实例引用 去掉括号为class本身 只能静态引用
     //    model.finishedAudioServie = audioService swift不能保证哪个会先被创建，变量初始化阶段禁止相互引用 做法：放在onAppear
+    //    @State private var dontShowInfoButton: Bool = false
+//    let hapticService = HapticManager()
+    @State private var ifInfoSheet = false
     
-    @State private var ifInfoSheet = true
+    @AppStorage("hasLaunchedBefore") private var hasLaunchedBefore = false
+    @State private var showAlert = false
+    //    let infoButton = InfoButton()
+    
+    @Environment(\.scenePhase) private var scenePhase    //(\.) keypath关键路径 访问某个属性 监听是否前台 看view.onChange
+    init() {
+        _ = HapticModule.globalHapSer
+    }
     var body: some View { //定义body为类型 View，但是swift要求定义具体的某个view例如zstack 加上some就可以掩盖具体类型 只告诉说是某种view
         ZStack {
             ZStack{
@@ -39,12 +50,12 @@ struct ContentView: View {
                     )
                     .frame(width: 300, height: 300)
                     .mask(RoundedRectangle(cornerRadius: 130))
-//                    .contentShape(Circle())
+                    //                    .contentShape(Circle())
                     ZStack { //按钮图片
                         Image("buttonImgBg")
                             .resizable()
                             .frame(width: 260, height: 260)
-//                            .contentShape(Circle())
+                        //                            .contentShape(Circle())
                         
                         Rectangle() //按住进行颜色覆盖
                             .fill(Color(red: 149/255.0,    // 红色分量
@@ -62,21 +73,18 @@ struct ContentView: View {
                         Image("buttonImg")
                             .resizable()
                             .frame(width: 260, height: 260)
-//                            .contentShape(Circle())
+                        //                            .contentShape(Circle())
                         //                            .mask(RoundedRectangle(cornerRadius: 130))
                         Image("executedMark")
                             .resizable()
                             .frame(width: 260, height: 260)
                             .opacity(model.executedMarkOpacity)
-//                            .contentShape(Circle())
+                        //                            .contentShape(Circle())
                         
                     }
                 }
                 .contentShape(Circle()) //触摸区域不再是正方形
                 .scaleEffect(model.buttonScale)
-                .onAppear { //视图加载完成时触发
-                    model.finishedAudioServie = audioService
-                }
                 .gesture( //手势 动作
                     DragGesture(minimumDistance: 0) //拖动动作 最小拖动0px处罚 即按住就触发
                         .onChanged { _ in
@@ -87,6 +95,7 @@ struct ContentView: View {
                             if !model.pressCompleted {
                                 model.startAnimation(to: 0)
                                 audioService.processingAudio(isPressing: true)
+                                HapticModule.globalHapSer.proHaptic(isPressing: true)
                             }
                         }
                         .onEnded { _ in
@@ -97,6 +106,7 @@ struct ContentView: View {
                             if !model.pressCompleted {
                                 model.startAnimation(to: 260)
                                 audioService.processingAudio(isPressing: false)
+                                HapticModule.globalHapSer.proHaptic(isPressing: false)
                             }
                         }
                     
@@ -114,95 +124,53 @@ struct ContentView: View {
 //                    .foregroundColor(.white)
 //                    .offset(y:260)
 //                    .animation(nil, value: model.colorOffset)
-                Text("ifInfoSheet: \(String(ifInfoSheet))")
-                        .foregroundColor(.white)
-                        .offset(y:-260)
-                        .animation(nil, value: model.colorOffset)
-                if #available(iOS 26,macOS 26,watchOS 26, *){
-                    VStack() {
-                        HStack(){
-// 不这么写是因为有概率会触发仅仅图标变色但是没有Liquid Glass放大效果
-//                            Button{
-//                                ifInfoSheet = true
-//                            }label: {
-//                                Image(systemName: "info.circle")
-//                                    .padding(3)
-//                                    .foregroundStyle(Color.black)
-//                                    .glassEffect(.regular.interactive(), in:Circle())
-//                                    .allowsHitTesting(false)
-//                                    
-//                        }
-//                            .frame(width: 14, height: 14)
-//                            .contentShape(Circle())
-//                            .sheet(isPresented: $ifInfoSheet){ //$ Binding引用 系统可以修改其值
-//                                InfoSheet() //bottom sheet
-//                                    .padding()
-//                                    .presentationDetents([.fraction(0.4), .medium, .large]) //调整高度的集合，.fraction()设置百分比 .height()设置高度
-//                                    .presentationBackground(Color.accent)
-//                            }
-//
-                            Image(systemName: "info.circle")
-                                .padding(3)
-                                .foregroundStyle(Color.black)
-                                .glassEffect(.regular.interactive(), in:Circle())
-                                .gesture(
-                                    DragGesture(minimumDistance: 0)
-                                        .onEnded{_ in
-                                            Timer.scheduledTimer(withTimeInterval: 0.35, repeats: false){ _ in
-                                                ifInfoSheet = true
-                                            }
-                                        }
-                                    
-                                )
-                                .sheet(isPresented: $ifInfoSheet){ //$ Binding引用 系统可以修改其值
-                                    
-                                        InfoSheet() //bottom sheet
-                                            .padding()
-                                            .presentationDetents([.fraction(0.4), .medium, .large]) //调整高度的集合，.fraction()设置百分比 .height()设置高度
-                                            .presentationBackground(Color.accent)
-                                    
-                                }
-                            Spacer()
-                        }
-                    Spacer()
+//                Text("dontShowInfoButton: \(String(model.dontShowInfoButton))")
+//                    .foregroundColor(.white)
+//                    .offset(y:-260)
+//                    .animation(nil, value: model.colorOffset)
+                
+                VStack() {
+                    HStack(){
+                        InfoButton(ifSheet: $ifInfoSheet, ifInfoBoolFromModel: $model.dontShowInfoButton, infoButtonOpacity: $model.infoButtonOpacity)
+                        Spacer()
                     }
+                    Spacer()
+                }
                 .padding(.top, 4)
                 .padding(.leading)
-                }
             }
         }
         .background(
-        Image("background")
-            .resizable()
-            .ignoresSafeArea()
-            .scaledToFill()
+            Image("background")
+                .resizable()
+                .ignoresSafeArea()
+                .scaledToFill()
         )
         .preferredColorScheme(.light)  //保持状态栏为黑色
-//        struct InfoSheet: View {
-//            
-//        }
-    }
-}
-
-struct InfoSheet: View {
-    var body: some View{
-        ZStack(/*alignment: .top*/){
-            VStack{
-                Image("manosabaLogo")
-                    .resizable()
-                    .scaledToFit()
-                    .padding(.horizontal, 50)
-                    .padding(.vertical, 20)
-//                    .frame(width:300)
-                Spacer()
-
+        .onAppear {//视图加载完成时触发
+            
+            model.finishedAudioServie = audioService
+            if !hasLaunchedBefore {
+                showAlert = true
+                hasLaunchedBefore = true
             }
+            
         }
-//        .background()
+        .alert("来自艾玛的提示", isPresented: $showAlert) {
+            Button("是...", role: .cancel){}
+        }message: {
+            Text("双击按钮可以重置状态...")
+        }
+        .onChange(of: scenePhase){ phase in
+            if phase == .active {
+                HapticModule.globalHapSer.restartHapEngine()
+            }
+        } //监听到前后台状态（scenePhase）变化 传入闭包内phase  如果是前台时重启
     }
 }
-
+    
 #Preview {
     ContentView()
+        .environment(\.locale, .init(identifier: "en"))
 }
 
