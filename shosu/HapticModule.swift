@@ -22,7 +22,7 @@ class HapticModule {
     }
     
     private func prepareHapEngine() {
-        if #available(iOS 16.0, watchOS 16.0, *){
+        if #available(iOS 16.0, *){
             do{
                 hapEngine = try CHHapticEngine()
                 
