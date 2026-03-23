@@ -4,6 +4,8 @@
   
 This is a **fan-made** application based on the game *Magical Girl Witch Trials* (「魔法少女ノ魔女裁判」), rewritten in SwiftUI for iOS. The original [shosu Android](https://github.com/PolarisSdesu/shosu) application was created by [GBXIN](https://github.com/PolarisSdesu).
 
+<img src="./introImg.png">
+
 ## 运行条件 Requirements
 - 最低系统版本支持： **iOS (iPadOS) 15.0**
 - 推荐系统版本： **iOS 16.0** 或更高，iPhone 会支持播放 AHAP 震动文件。
