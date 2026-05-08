@@ -10,7 +10,7 @@ This is a **fan-made** application based on the game *Magical Girl Witch Trials*
 - 最低系统版本支持： **iOS (iPadOS) 15.0**
 - 推荐系统版本： **iOS 16.0** 或更高，iPhone 会支持播放 AHAP 震动文件。
 <br><br>
-- The lowerest OS version supported: **iOS(iPadOS) 15.0**
+- The lowest OS version supported: **iOS(iPadOS) 15.0**
 - The recommended OS version: **iOS 16.0** or higher, iPhone will support playing AHAP haptic files.
 
 ## 安装方法 Installation Methods
